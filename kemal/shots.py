@@ -929,7 +929,7 @@ def s25(st, t, dur):
     hm = 0.4 * kh
     wx_contact = back - math.sqrt(R * R - (R - hm) ** 2) + 10
     wx_start = -R - 120
-    wx_end = kx - 10        # the wheel ends right over him: he is never shown flat
+    wx_end = kx + 60        # the wheel ends right over him: he is never shown flat
     if tq < 0.5:
         wx = wx_start
     elif tq < S25_CONTACT:
@@ -941,18 +941,25 @@ def s25(st, t, dur):
     sy = 1.0 - 0.8 * ease(q)
     sx = 1.0 + 0.15 * ease(q)
     br = math.sin(tq * 2.6)
+    # micro-acting: the first beep registers (quills bristle, chin lifts, a hard sniff toward the sound),
+    # then he settles back, smug - he takes it for the new tyres arriving; a second, slower sniff at 2.2 s
+    hear = math.exp(-((tq - 0.75) / 0.25) ** 2)
+    sniff2 = math.exp(-((tq - 2.25) / 0.2) ** 2)
     pose = dict(mouth="smirk", eyes="closed", gold=True,
                 bent=1.0 if contact else 0.0, arm_r=(1.8, -0.1), arm_l=(1.8, -0.1),
-                head=-0.18 + 0.05 * br, breath=br, snout_flare=0.5 + 0.5 * br,
+                head=-0.18 + 0.05 * br + 0.16 * hear + 0.06 * sniff2, breath=br,
+                snout_flare=min(1.0, 0.5 + 0.5 * br + hear + sniff2), spines=1.0 + 0.12 * hear,
                 lean=0.08 if contact else 0.0, crouch=0.5 if contact else 0.0)
-    j = st.dyn("kemal", lambda L: C.kemal(L, C.X(kx, ground, sc, sx=sx, sy=sy), pose))
-    st.protect("face", *j["face"], j["face_r"])
+    if wx < kx:    # removed only once the tyre (drawn in front) covers his whole outline
+        j = st.dyn("kemal", lambda L: C.kemal(L, C.X(kx, ground, sc, sx=sx, sy=sy), pose))
+        st.protect("face", *j["face"], j["face_r"])
     on = tq > 0.5
+    lift = 14 * math.sin(math.pi * q) if contact else 0.0   # the wheel rides up over something small, then settles
     flash = on and int(tq * 2.5) % 2 == 0          # reverse lamp blinks with the beeper
 
     def van(L):
         rx = wx + 1.35 * R                          # rear end of the van
-        yb = ground - 1.15 * R                      # body underside, above Kemal's head
+        yb = ground - 1.15 * R - lift * 0.6         # body underside, above Kemal's head (rocks on the bump)
         yt = yb - 1000
         x0 = rx - 2400
         # shadow of the overhang on the floor
@@ -981,9 +988,11 @@ def s25(st, t, dur):
             c0 = np.array([rx - 300 - 90 * ph, yb + 30 - 120 * ph])
             L.fill(ell(c0[0], c0[1], 30 + 70 * ph, 22 + 45 * ph, n=10, lump=0.3, seed=i), mix(PAL["slate"], BONEHI, 0.5), 0.4 * (1 - ph))
         # wheel arch, front wheel far left, rear wheel in front of Kemal
-        L.fill(ell(wx, ground - R, R * 1.18, R * 1.12, n=16), mix(INK, PAL["slate"], 0.12), smooth=False)
+        L.fill(ell(wx, ground - R - lift * 0.6, R * 1.18, R * 1.12, n=16), mix(INK, PAL["slate"], 0.12), smooth=False)
         P.tyre(L, wx - 1750, ground - R, R, seed=251, sc=0.9, logo=True)
-        P.tyre(L, wx, ground - R, R, seed=250, sc=0.9, logo=True)
+        # dark contact patch under the rear wheel: whatever is under it stays unseen
+        L.fill(ell(wx, ground - lift * 0.5, 150 + 60 * q, 10 + lift, n=14), mix(INK, PAL["slate"], 0.2), 0.95)
+        P.tyre(L, wx, ground - R - lift, R, seed=250, sc=0.9, logo=True)
     st.dyn("van", van)
     # framing keeps the bottom of the view inside the painted world (no exposed set edge)
     return cam_default(t, dur, 640, 1225, 1.08, 1.2, 19.0)

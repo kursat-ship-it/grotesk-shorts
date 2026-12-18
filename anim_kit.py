@@ -591,7 +591,7 @@ def sfx_step(seed):
     return (ndimage.gaussian_filter1d(r.standard_normal(n), 2) * np.exp(-t / 0.015)) * 0.25
 
 
-def bed_parking(dur, seed=1):
+def bed_parking(dur, seed=1, no_drips=()):
     """-4 parking floor: low ventilation rumble, fluorescent 100 Hz buzz, drips, distant tyre squeal,
     vinyl crackle, faint wheezing barrel-organ drone."""
     r = rng(seed, "bed")
@@ -603,6 +603,9 @@ def bed_parking(dur, seed=1):
     drips = np.zeros(n)
     tt = r.uniform(0.3, 1.2)
     while tt < dur - 0.1:
+        if any(a - 0.1 <= tt <= b for a, b in no_drips):   # keep drips out of beats that need a clean ear
+            tt += r.uniform(0.9, 2.1)
+            continue
         i = int(tt * SR)
         L = int(0.06 * SR)
         x = np.arange(L) / SR
@@ -646,8 +649,8 @@ def mix_events(dur, events, bed=None, bed_db=-26.0, silences=()):
                 L = min(len(sig), j - e, n - e)
                 keep[e - i:e - i + L] += sig[:L] * db(g)
         if bed_n is not None and len(bed_n) >= i + len(keep):
-            # not digital zero: the room tone drops 30 dB, so it never sounds like a playback dropout
-            keep += bed_n[i:i + len(keep)] * db(-30)
+            # not digital zero: the room tone drops 14 dB, so it never sounds like a playback dropout
+            keep += bed_n[i:i + len(keep)] * db(-14)
         out[i:i + len(keep)] = keep
         out[max(0, i - fade):i] *= np.linspace(1, 0, min(fade, i))
     return out

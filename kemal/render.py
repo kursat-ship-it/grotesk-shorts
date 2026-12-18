@@ -160,6 +160,7 @@ def sfx_events():
     ev.append((st["S09"] + 0.05, _horn(9, 1.6), -10))
     beep_end = st["S25"] + S.S25_CONTACT
     ev.append((st["S25"] + 0.5, _beep(25, beep_end - st["S25"] - 0.5), -14))
+    ev.append((st["S25"] + 0.3, _van_engine(25, beep_end - st["S25"] - 0.3), -12))   # diesel idle + reverse whine, grows
     ev.append((beep_end + 0.45, _pit(27), -8))            # alone in the dead air; no impact sound
     return ev
 
@@ -171,11 +172,30 @@ def silences():
 
 
 def _pit(seed):
-    """A tiny, high 'pıt': a 600 Hz blip with a short click, 45 ms, no tail."""
-    n = int(0.045 * K.SR)
+    """The 'pıt': small, wet and dull, nothing like a drip (no falling chirp). A soft squelch with a
+    rising pitch flick and a wet click on top, 60 ms, no tail."""
+    from scipy import signal
+    n = int(0.06 * K.SR)
     t = np.arange(n) / K.SR
-    return (np.sin(2 * np.pi * (300 * np.exp(-t / 0.01) + 600) * t) * np.exp(-t / 0.008)
-            + 0.25 * K.rng(seed, "pit").standard_normal(n) * np.exp(-t / 0.0015))
+    body = np.sin(2 * np.pi * (260 + 900 * t) * t) * np.exp(-t / 0.016)
+    nz = K.rng(seed, "pit").standard_normal(n)
+    b, a = signal.butter(2, [700 / (K.SR / 2), 2600 / (K.SR / 2)], "band")
+    wet = signal.lfilter(b, a, nz) * np.exp(-t / 0.006) * 1.6
+    return body + wet
+
+
+def _van_engine(seed, dur):
+    """Diesel idle (lumpy 38 Hz firing + harmonics), gearbox reverse whine, tyre grit on concrete.
+    Grows as the van comes closer; cut dead at contact by the silence."""
+    from scipy import signal
+    n = int(dur * K.SR)
+    t = np.arange(n) / K.SR
+    r = K.rng(seed, "eng")
+    fire = sum(np.sin(2 * np.pi * 38 * h * t + h) / h for h in (1, 2, 3, 4)) * (1 + 0.35 * np.sign(np.sin(2 * np.pi * 9.5 * t)))
+    whine = np.sin(2 * np.pi * (520 + 40 * t / max(dur, 1e-3)) * t) * 0.12
+    grit = signal.lfilter(*signal.butter(2, [150 / (K.SR / 2), 900 / (K.SR / 2)], "band"), r.standard_normal(n)) * 0.5
+    grow = 0.25 + 0.75 * (t / max(dur, 1e-3)) ** 1.5
+    return (fire * 0.35 + whine + grit) * grow * K._env(n, 0.3, 0.02)
 
 
 def _sting(seed, dur):
@@ -217,7 +237,8 @@ def _beep(seed, dur):
 def mix_audio(f_start, f_end, path):
     t0, t1 = f_start / FPS, f_end / FPS
     total = S.total_frames() / FPS
-    bed = K.bed_parking(total + 1, seed=1)
+    st = {sid: f0 / FPS for sid, f0, *_ in S.edit_table()}
+    bed = K.bed_parking(total + 1, seed=1, no_drips=[(st["S25"], st["S29"])])
     ev = [(a - t0, sig, g) for a, sig, g in sfx_events() if a + len(sig) / K.SR > t0 and a < t1]
     full = K.mix_events(total, [(a + t0, s_, g) for a, s_, g in ev], bed=bed, bed_db=-26, silences=silences())
     i0 = int(round(f_start * K.SR / FPS))

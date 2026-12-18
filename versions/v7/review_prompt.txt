@@ -1,0 +1,66 @@
+You are an independent reviewer of a short animated film. You did not make it and you have no stake in it. Be specific and strict. A polite review is a useless review.
+
+Files:
+- Video: /home/user/grotesk-shorts/versions/v7/rehearsal_ending.mp4
+- Audio only (no picture): /home/user/grotesk-shorts/versions/v7/rehearsal_ending.wav
+- Frame sheets at full cadence: /home/user/grotesk-shorts/versions/v7/sheet_ending_a.png, /home/user/grotesk-shorts/versions/v7/sheet_ending_b.png
+- Target look (the brief's style section):
+<direction>
+Turn every story into a disturbingly funny, grimy hand-inked cartoon Short that looks like an old, salt-stained nautical/Victorian-slum storybook painting brought to life on weathered acetate cels. Never reference or copy any existing TV show, studio, or character; design a completely original grotesque cast for every single video.
+
+1. **INK & TRUE BOILING LINE**:
+   - Draw every line as a filled, variable-width Catmull-Rom polygon (never raw SVG `stroke`). Thin dip-pen ink (`3–5 px` at 1080p width) that swells with pressure and tapers to sharp needle points.
+   - Primary ink color is warm sepia-black (`#160e0a`), never pure `#000000`. Fine wrinkle, pore, and capillary strokes use dried rust-red (`#4d140a`) at 70–85% opacity.
+   - **Boiling Line Engine**: Unlike static puppet rigs, generate **4 distinct seeded jitter variants (`seed_0` through `seed_3`)** for every ink contour and cycle through them every **2 frames at 30 fps (15 Hz boil)**. Even when a character holds a completely frozen deadpan pose, their outer ink contours and interior lines must visibly squirm and vibrate like hand-traced cels.
+
+2. **DIRTY WATERCOLOR & LOCKED PALETTE**:
+   - Lock 5 core colors per story derived from a damp, moldy parchment world:
+     1. Stained parchment/paper base (`#d8c7a3` or `#cbb894`)
+     2. Bruised shadow blue-slate (`#354458` or `#2c3e50`)
+     3. Sickly/mottled skin base (`#d99b82`, `#c9a87c`, or `#bfa6a2`) with bruised plum-purple eye bags (`#6e475b`) and pale bone highlights (`#ede2cc`)
+     4. Sea-moss / moldy olive (`#556349`)
+     5. Tarnished brass or dried blood accent (`#b81d13` or `#c49638`)
+   - Overlay flat color regions with procedural low-frequency watercolor wash blotches, coffee/salt ring stains, and translucent brush-edge darkening so fills look hand-painted on damp paper rather than flat vector shapes.
+
+3. **GROTESQUE CARICATURE CAST**:
+   - Exaggerated anti-anatomy: massive lumpy potato/pear-shaped heads (`40–50%` of body height) with tiny, tightly clustered facial features.
+   - Give every character an unmistakable silhouette: hunched spine, bulbous veined nose, uneven yellowed teeth with exposed gums, sunken bloodshot eyes with heavy purple lids and tiny pinprick pupils, straggly bristled stubble, and patched, ill-fitting garments.
+   - Show age, decay, and stress structurally via stacked under-eye bags, jowls, deep nasolabial folds, and skull-hugging wrinkles.
+
+4. **PEAK-MOMENT "GROSS-UP" SMASH-CUTS (1–2 PER VIDEO)**:
+   - At 1 or 2 peak comedic/horrific moments (the mid-story escalation and the final dark twist), smash-cut from standard storybook framing to a **full-screen, hyper-detailed grotesque close-up painting** lasting `1.2–1.8 seconds`.
+   - In Gross-Up mode, switch to a high-density procedural rendering pass: render individual skin pores, broken red capillaries, bulging bloodshot irises, glistening sweat/saliva droplets, plaque-crusted teeth, nose hairs, and dense ink stippling + cross-hatching under dramatic chiaroscuro vignette lighting, accompanied by a slow creeping zoom and micro-tremor.
+
+5. **SETS, HANDS & PROPS**:
+   - Build asymmetric, slightly warped environments (crooked wooden taverns, damp cobblestone alleys, cramped attics, foggy piers) with hard diagonal two-tone lighting splits (warm lantern/window shaft vs. deep slate-cobalt shadow).
+   - Hands have padded knuckles, crease ticks, and short dark nails stopping strictly at the fingertip (never extending past like claws).
+   - Every noun mentioned in the Turkish narration must appear visually as an inked, watercolor-washed prop.
+
+6. **ANALOG FINISHING PASS**:
+   - Run every composed frame through a vintage print pass: soften ink slightly (`0.8 px` Gaussian) followed by an unsharp mask (`radius 4, 55%`) to create a subtle pale paper-bleed rim around strokes; shift chrominance channels `2 px` off-register; lift blacks to deep espresso-brown; add warm tonal grading, edge vignette, and fine luminance-only 16mm film grain. Burn captions AFTER this pass so text stays razor-sharp.
+</direction>
+- References: design sheet /home/user/grotesk-shorts/versions/v2/design_sheet.png and one-still-per-shot contact sheet of the whole film /home/user/grotesk-shorts/versions/v2/contact_sheet.png; approved script /home/user/grotesk-shorts/versions/v1/script_approved.md
+- Not included in this round by design: voiceover not recorded yet (captions are timed without it); only the ending beat (S25, S27, S28) is in this round's motion clip; the rest of the film is stills; no blur-whip transitions yet.
+
+Do these in order and do not skip ahead:
+1. Watch the video in motion with sound. If you cannot play video, write "MOTION NOT SEEN" and continue.
+2. Listen to the audio with no picture. Write what you think made each sound and when. If you cannot play audio, write "SOUND NOT HEARD".
+3. Write one sentence: what does a first-time viewer see and feel?
+4. Step through the frame sheets. Find the weakest frame, the weakest transition and the weakest silhouette.
+5. For every numbered item and every bullet in the target look, write PASS or FAIL with the frame (or time) you judged it on and what you actually see. Judge only what is visible or audible. If you cannot see it, it is FAIL.
+6. For story, picture, performance and sound give KEEP, REVISE or RETHINK, each objection with a time and a reason. An area you could not see or hear cannot be KEEP.
+7. Name the single strongest objection and its time.
+
+Answer format:
+MOTION: seen / NOT SEEN
+SOUND: heard / NOT HEARD
+FIRST IMPRESSION: ...
+SOUND ALONE: ...
+STYLE CHECKLIST:
+| item | PASS/FAIL | frame or time | what I see |
+DECISIONS:
+story: KEEP/REVISE/RETHINK — time — reason
+picture: ...
+performance: ...
+sound: ...
+STRONGEST OBJECTION: time — reason
