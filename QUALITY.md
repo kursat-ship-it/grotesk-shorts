@@ -34,6 +34,10 @@ When reporting, give the take log, the current render, the strongest remaining o
 | [quality/review.md](quality/review.md) | Cold reading, decisions, checking the exact export |
 | [quality/revision.md](quality/revision.md) | Takes, versions, finding the first wrong frame, changing one cause |
 | [quality/determinism.md](quality/determinism.md) | Frame clock, seeds, edit clock, audio sample boundaries, export verification |
+| [quality/story.md](quality/story.md) | Premise, want and resistance, comedy, weakest inference, last action |
+| [quality/performance.md](quality/performance.md) | Acting beats, weight, hands, faces, Gross-Up detail, torn or squeezed material |
+| [quality/camera.md](quality/camera.md) | What each shot reveals, screen-space tracking, cuts and smash-cuts |
+| [quality/sound.md](quality/sound.md) | Point of listening, foley from contact, stems, blind listening, the encoded mix |
 | [tools/README.md](tools/README.md) | Check scripts and the debug hooks the renderer must provide |
 
 ## Tools in the loop
@@ -43,4 +47,17 @@ When reporting, give the take log, the current render, the strongest remaining o
 - Step 4 (diagnose): `motion_check.py`, `rig_check.py`, `caption_check.py`, `same_frame.py`.
 - Step 6 (compare): `side_by_side.py`.
 
-Later phases add story, performance, camera and sound checks.
+## Checks at each gate of PROMPT.md
+
+| Gate (PROMPT.md) | Run before showing the user |
+|---|---|
+| 1. Story & length | story.md: "What will someone stay to find out?" on every pitch. Drop pitches that fail. |
+| 2. Script & titles | story.md in full: want and resistance, comedy, weakest inference, last action, missing shot. Mark the hardest beat of the script (usually a Gross-Up or a hand action). |
+| 3. Voiceover upload | sound.md: listen to the take alone, note every closure, pause and breath the mouth and timing must follow. Do not alter the voice. |
+| 4. Design sheet & contact sheet | performance.md on every rig: hands (construction, opposing thumb, fixed lengths with `rig_check.py`), faces turning from front to three-quarter to profile, Gross-Up detail. camera.md on the contact sheet: what each shot reveals, delete-a-shot test. Before the sheet goes out, rehearse the hardest beat in motion (a few seconds, final rigs, representative sound) and run the loop on it. A still cannot pass this. |
+| 5. 10-second draft | Full loop with all tools. Cold read first. performance.md, camera.md and sound.md on every beat in the 10 seconds, including the Gross-Up cut and the deadpan freeze. |
+| 6. Final master | Full loop on the whole film, then review.md "Check the exact export" on the delivered file. |
+
+## Where PROMPT.md wins
+
+These quality-source rules are deliberately not applied, because PROMPT.md decides otherwise: the ban on flat 2D cutout characters, 3D lens and lighting rules, 24 fps, and the advice against a constant noise bed. Note any other conflict in the take log and follow PROMPT.md.
