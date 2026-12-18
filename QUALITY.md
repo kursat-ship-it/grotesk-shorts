@@ -6,11 +6,19 @@ These rules are adapted from the production and review guidance of [cpp-3d-style
 
 A gate is passed when the work convinces a viewer in motion, not when a number passes. Measurements locate problems. They never approve a take on their own. One still per shot cannot establish motion quality.
 
+## Who decides (mandatory)
+
+**The maker never judges its own work.** Every KEEP / REVISE / RETHINK decision and every pass/fail on the style checklist comes from a blind reviewer: a separate subagent or a fresh session with no shared context (for example `invoke_subagent` in Gemini, the Agent/Task tool in Claude Code). If your environment has such a tool, using it is required, not optional. Follow [quality/blind_review.md](quality/blind_review.md) exactly.
+
+- The maker may not write KEEP, GEÇTİ, PASS, OK or any equivalent verdict about picture, performance, story or sound. It only reports what the blind reviewer said.
+- "I wrote code for it" is not evidence. A function existing in the code proves nothing about the frame. The only evidence is the rendered picture and the rendered sound.
+- If no blind reviewer can be started, say so to the user and stop at the gate. The user (or an outside reviewer the user names) decides. Never substitute your own judgment.
+
 ## The loop (run inside every gate before showing the user)
 
 1. **Render** the material the gate asks for, at the gate's own resolution and frame rate.
-2. **Cold read.** Before reading your own notes, measurements or the brief, watch the render at speed with sound, then step through it frame by frame. Write the first impression in one sentence. See [quality/review.md](quality/review.md).
-3. **Decide** separately for story, picture, performance and sound: KEEP, REVISE or RETHINK. Give the time and the reason for every objection.
+2. **Blind review.** Start a blind reviewer as described in [quality/blind_review.md](quality/blind_review.md). It watches the MP4 in motion, listens to the WAV without picture, then steps through the frames.
+3. **Decisions come from the reviewer**, separately for story, picture, performance and sound: KEEP, REVISE or RETHINK, with the time and reason for every objection, plus the style checklist verdicts.
 4. **Diagnose** the largest single defect down to its cause in the code.
 5. **Change one cause.** Keep the last good take. Re-render the whole beat, not only the bad frame. See [quality/revision.md](quality/revision.md).
 6. **Compare** the new take with the previous one side by side at the same size and speed. Revert anything that got worse.
@@ -25,12 +33,13 @@ Repeat until every area is KEEP, then show the user.
 - The same defect survived 3 rounds. Then propose a different construction instead of more polish.
 - 10 rounds have run in this gate.
 
-When reporting, give the take log, the current render, the strongest remaining objection with its time, and an honest status. Never present known weak points as finished. If the work is not ready, say "not ready" and why.
+When reporting, give the take log, the current render, the strongest remaining objection with its time, and an honest status. Paste the exact prompt you sent to the blind reviewer and its raw, unedited answer for the latest round. Never present known weak points as finished. If the work is not ready, say "not ready" and why.
 
 ## Detailed rules
 
 | File | Use it for |
 |---|---|
+| [quality/blind_review.md](quality/blind_review.md) | Mandatory blind reviewer: what it receives, what it must do, the prompt to send |
 | [quality/review.md](quality/review.md) | Cold reading, decisions, checking the exact export |
 | [quality/revision.md](quality/revision.md) | Takes, versions, finding the first wrong frame, changing one cause |
 | [quality/determinism.md](quality/determinism.md) | Frame clock, seeds, edit clock, audio sample boundaries, export verification |
@@ -43,7 +52,7 @@ When reporting, give the take log, the current render, the strongest remaining o
 ## Tools in the loop
 
 - Step 1 (render): also render the `--no-boil` and `--no-finish` variants of any shot under review, and dump rig and boxes.
-- Step 2 (cold read): `export_check.py` (write the mix and listen without picture first), then `contact_sheet.py` on every action at full cadence.
+- Step 2 (blind review): run `export_check.py --audio-only` to produce the WAV and `contact_sheet.py --step 1` on every action, then hand the MP4, the WAV and the sheets to the blind reviewer.
 - Step 4 (diagnose): `motion_check.py`, `rig_check.py`, `caption_check.py`, `same_frame.py`.
 - Step 6 (compare): `side_by_side.py`.
 

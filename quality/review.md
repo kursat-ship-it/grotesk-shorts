@@ -8,7 +8,7 @@ The maker is blind to its own work. A number can pass while the picture fails (a
 
 ## Cold read procedure
 
-If your environment can start a separate agent or a fresh session, give the review to it and pass it only the render and the playback details. Otherwise do it yourself in this order and do not skip ahead.
+This procedure is carried out by the blind reviewer, never by the maker. See [blind_review.md](blind_review.md) for what the reviewer receives and the prompt to send. The steps below are what the reviewer does, in this order.
 
 1. Watch the whole render once at speed, with sound. Write one sentence: what does a viewer see and feel?
 2. What did you anticipate, feel or discover without being told? When did attention wander? Would someone show this to a friend? A correct plot summary alone is insufficient.
