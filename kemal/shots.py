@@ -49,8 +49,8 @@ SHOTS = [
     ("S23", 2.7, "Kemal Lastik kamyonetinden yeni lastikler iner.", {"kamyonetinden"}, "van"),
     ("S24", 3.0, "Derin bir nefes alır. Mis gibi kauçuk.", {"kauçuk."}, "bliss"),
     ("S25", 2.6, "Arkasından bir ses gelir: geri vites.", {"geri", "vites."}, "wide"),
-    ("S26", 1.0, "", set(), "contact"),
-    ("S27", 0.6, "", set(), "black"),
+    ("S26", 1.3, "", set(), "contact"),
+    ("S27", 0.6, "", set(), "hold"),
     ("S28", 2.2, "", set(), "grossup2"),
     ("S29", 1.9, "Ertesi gün dükkânda yeni bir tabela:", {"tabela:"}, "shop"),
     ("S30", 2.3, "Kemal Lastik — yeni yönetim.", {"yeni", "yönetim."}, "sign"),
@@ -906,50 +906,95 @@ def s24(st, t, dur):
 
 
 def s25(st, t, dur):
+    """The Kemal Lastik van backs toward camera; Kemal stands in the lit foreground, eyes shut."""
     ground = 1800
 
     def bg(L):
         shop_scene(L, morning=True, seed=25)
     st.static("bg", bg)
     tq = twos(t)
-    on = tq > 0.8
+    on = tq > 0.5
+    u = ease(min(1, max(0, (tq - 0.5) / (dur - 0.5))))   # the van keeps reversing until the cut
 
     def van(L):
-        P.van_rear(L, 360, ground + 120, 1100, 1700, seed=230, reverse=on)
-        if on:  # reverse-light beams
+        w, h = 700 + 300 * u, 1080 + 460 * u
+        cx, g = 380 + 40 * u, ground - 120 + 200 * u
+        P.van_rear(L, cx, g, w, h, seed=230, reverse=on)
+        if on:  # flashing reverse-light beams
             for sx in (-1, 1):
-                c0 = np.array([360 + sx * 520, ground + 120 - 1700 * 0.43])
-                L.fill(np.array([c0, c0 + [600, 400], c0 + [600, 900]]), BONEHI, 0.18 if int(tq * 4) % 2 else 0.1, smooth=False)
+                c0 = np.array([cx + sx * (w / 2 - 25), g - h * 0.43])
+                L.fill(np.array([c0, c0 + [700, 500], c0 + [700, 1000]]), BONEHI, 0.22 if int(tq * 5) % 2 else 0.1, smooth=False)
+        # exhaust puffs on twos
+        for i in range(3):
+            ph = (tq * 2 + i / 3) % 1
+            c0 = np.array([cx - w * 0.3 - 80 * ph, g - 30 - 160 * ph])
+            L.fill(ell(c0[0], c0[1], 40 + 90 * ph, 30 + 60 * ph, n=10, lump=0.3, seed=i), mix(PAL["slate"], BONEHI, 0.5), 0.4 * (1 - ph))
     st.dyn("van", van)
-    pose = dict(mouth="smirk", eyes="closed", gold=True, head=-0.15, arm_r=(1.8, -0.1), arm_l=(1.8, -0.1))
-    j = st.dyn("kemal", lambda L: C.kemal(L, C.X(860, 1960, 0.33), pose))
+    pose = dict(mouth="smirk", eyes="closed", gold=True, head=-0.18, arm_r=(1.8, -0.1), arm_l=(1.8, -0.1),
+                breath=math.sin(tq * 2.5), snout_flare=0.5 + 0.5 * math.sin(tq * 2.5))
+    j = st.dyn("kemal", lambda L: C.kemal(L, C.X(760, 2010, 0.5), pose))
     st.protect("face", *j["face"], j["face_r"])
     st.light((1200, 0), (300, 2130), warm=0.22, cold=0.3)
     return cam_default(t, dur, 600, 1150, 1.0, 1.05, 19.0)
 
 
+S26_CONTACT = 0.9
+
+
 def s26(st, t, dur):
-    """Low angle: the van's KL tyre rolls backward into Kemal's gold quills, which fold flat."""
+    """Side view at Kemal's height: the van's KL tyre rolls backward INTO him (drawn in front of him);
+    on contact his gold quills fold flat instead of piercing. Eyes still shut."""
     ground = 1820
     st.static("bg", lambda L: bg_parking_close(L, ground, 26))
     tq = twos(t)
-    u = ease(min(1, tq / 0.8))
-    contact = u > 0.85
-    R = 820
+    R = 780
+    sc = 1.0
+    kx = 800
+    # a round tyre meets a small body low down: solve where the rim reaches his quill tips at mid-back height
+    hm = 260 * sc
+    back = kx - 300 * sc
+    cx_contact = back - math.sqrt(R * R - (R - hm) ** 2) + 25
+    if tq < S26_CONTACT:
+        cx = -R - 100 + (cx_contact + R + 100) * ease(tq / S26_CONTACT)
+    else:
+        # the tyre does not stop: it keeps rolling over his back half
+        cx = cx_contact + (kx - 400 * sc - cx_contact) * ease(min(1, (tq - S26_CONTACT) / 0.3))
+    contact = tq >= S26_CONTACT
+    q = min(1.0, max(0.0, (tq - S26_CONTACT) / 0.3))      # squash progress, on twos
+    sy = 1.0 - 0.62 * ease(q)
+    sx = 1.0 + 0.38 * ease(q)
+    pose = dict(mouth="O" if q > 0.6 else "smirk", eyes="wide" if q > 0.6 else "closed", gold=True,
+                bent=1.0 if contact else 0.0, arm_r=(1.8, -0.1), arm_l=(1.8, -0.1),
+                head=-0.15, lean=0.08 if contact else 0.0, crouch=0.5 if contact else 0.0, cap=not contact)
+    j = st.dyn("kemal", lambda L: C.kemal(L, C.X(kx, ground, sc, sx=sx, sy=sy), pose))
+    st.protect("face", *j["face"], j["face_r"])
 
     def tyre(L):
-        cx = -R - 200 + (R + 420) * u
+        # van body above the wheel, reverse light blazing, then the tyre in front of Kemal
+        L.fill(np.array([[cx - R * 1.6, ground - R * 3.2], [cx + R * 1.05, ground - R * 3.2], [cx + R * 1.1, ground - R * 1.75],
+                         [cx - R * 1.6, ground - R * 1.75]]), P.VAN, smooth=False)
+        L.ink(np.array([[cx + R * 1.05, ground - R * 3.2], [cx + R * 1.1, ground - R * 1.75]]), 6, seed=K.seed_of("vanedge"))
+        L.ink(np.array([[cx - R * 1.6, ground - R * 1.75], [cx + R * 1.1, ground - R * 1.75]]), 6, seed=K.seed_of("vansill"))
+        lamp = np.array([[cx + R * 0.82, ground - R * 2.5], [cx + R * 1.06, ground - R * 2.5], [cx + R * 1.07, ground - R * 2.1],
+                         [cx + R * 0.83, ground - R * 2.1]])
+        L.fill(lamp, BONEHI, smooth=False)
+        L.contour(lamp, 4, pieces=1, seed=K.seed_of("lamp26"))
+        L.fill(np.array([lamp[1], lamp[2], [cx + R * 1.07 + 900, ground - 200], [cx + R * 1.06 + 900, ground - R * 2.5 - 300]]),
+               BONEHI, 0.16, smooth=False)
+        L.items.append(("label", "KEMAL LASTİK", cx - R * 0.3, ground - R * 2.5, 110, mix(PAL["moss"], INK, 0.2)))
         P.tyre(L, cx, ground - R, R, seed=260, sc=1.8, logo=True)
-        L.fill(np.array([[cx - R * 1.3, ground - R * 2.6], [cx + R * 1.3, ground - R * 2.6], [cx + R * 1.3, ground - R * 1.9],
-                         [cx - R * 1.3, ground - R * 1.9]]), P.VAN, smooth=False)
-        return cx
-    cx = st.dyn("tyre", tyre)
-    pose = dict(mouth="smirk", eyes="closed", gold=True, bent=1.0 if contact else 0.0, arm_r=(1.8, -0.1), arm_l=(1.8, -0.1),
-                head=-0.15)
-    j = st.dyn("kemal", lambda L: C.kemal(L, C.X(820, ground, 0.85), pose))
-    st.protect("face", *j["face"], j["face_r"])
+    st.dyn("tyre", tyre)
+    if contact:
+        # cap knocked off, tumbling up and away to the right (unsquashed)
+        def cap(L):
+            u = min(1.0, (tq - S26_CONTACT) / 0.4)
+            ox = kx + 40 * sc + 120 * u
+            oy = ground - 40 * sc - 520 * u + 300 * u * u
+            C.flying_cap(L, C.X(ox, oy, sc * 1.22, rot=0.9 * u + 0.25, pivot=(100, -530)), 0)
+        st.dyn("cap", cap)
     st.light((1200, 0), (300, 2130), warm=0.3, cold=0.3)
-    return cam_default(t, dur, 600, 1200, 1.0, 1.03, 20.0)
+    z = 1.0 + (0.08 if contact and tq < S26_CONTACT + 0.1 else 0.0)   # 3-frame punch-in on contact
+    return cam_default(t, dur, 680, 1200, 1.0 + (z - 1.0), 1.03 + (z - 1.0), 20.0)
 
 
 def s29(st, t, dur):

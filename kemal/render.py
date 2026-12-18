@@ -50,9 +50,16 @@ def render_frame(gf, s=0.5, boil_on=True, finish=True, captions=True, info=None)
     k = (gf // 2) % 4 if boil_on else 0
     W, H = int(S.VW * s), int(S.VH * s)
     boxes = []
-    if kind == "black":
-        rgb = np.zeros((H, W, 3), np.float32)
-        cam = (0, 0, 1, 0)
+    if kind == "hold":
+        # deadpan hold on the impact frame of the previous shot: picture frozen, boil and grain alive
+        psid, pf0, pn, _ = shot_at(f0 - 1)
+        st = S.Stage(psid, s, k, boil_on)
+        cam = S.STAGES[psid](st, (pn - 1) / FPS, pn / FPS)
+        rgb = K.camera_view(st.world, W, H, cam[0] * s, cam[1] * s, cam[2], cam[3])
+        for kind_, bx, by, bw, bh in st.boxes:
+            a = world_to_screen((bx, by), cam, s) / s
+            b = world_to_screen((bx + bw, by + bh), cam, s) / s
+            boxes.append((kind_, float(min(a[0], b[0])), float(min(a[1], b[1])), float(abs(b[0] - a[0])), float(abs(b[1] - a[1]))))
     elif kind in ("grossup1", "grossup2"):
         which = "g1" if kind == "grossup1" else "g2"
         tq = S.twos(t)
@@ -151,9 +158,10 @@ def sfx_events():
     for i in range(3):
         ev.append((st["S12"] + i * 0.5 + 0.12, K.sfx_pop(120 + i), -4))
     ev.append((st["S09"] + 0.05, _horn(9, 1.6), -10))
-    ev.append((st["S25"] + 0.8, _beep(25, 1.8), -14))
-    ev.append((st["S27"] + 0.45, _pit(27), -6))
-    ev.append((st["S28"] + 0.0, _sting(28, 1.6), -12))
+    beep_end = st["S26"] + S.S26_CONTACT
+    ev.append((st["S25"] + 0.5, _beep(25, beep_end - st["S25"] - 0.5), -14))
+    ev.append((beep_end, K.sfx_creak(26, 0.25), -12))
+    ev.append((st["S27"] + 0.45, _pit(27), -14))
     return ev
 
 
@@ -163,11 +171,11 @@ def silences():
 
 
 def _pit(seed):
-    """A small, dull 'pıt': a soft low blip with a tiny click, 70 ms."""
-    n = int(0.07 * K.SR)
+    """A tiny, high 'pıt': a 600 Hz blip with a short click, 45 ms, no tail."""
+    n = int(0.045 * K.SR)
     t = np.arange(n) / K.SR
-    return (np.sin(2 * np.pi * (220 * np.exp(-t / 0.03) + 120) * t) * np.exp(-t / 0.018)
-            + 0.3 * K.rng(seed, "pit").standard_normal(n) * np.exp(-t / 0.002))
+    return (np.sin(2 * np.pi * (300 * np.exp(-t / 0.01) + 600) * t) * np.exp(-t / 0.008)
+            + 0.25 * K.rng(seed, "pit").standard_normal(n) * np.exp(-t / 0.0015))
 
 
 def _sting(seed, dur):

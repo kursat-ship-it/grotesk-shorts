@@ -1,3 +1,5 @@
 | take | gate | defect (time) | cause | change | result | kept? |
 |---|---|---|---|---|---|---|
 | v1 | 2 script | death has no cause in Kemal's choices; intro line breaks in-media-res; "bekçiye %20 indirim" dead joke; Gross-Up 1 rage on success beat; "kendi lastiğin" not set up | script structure | proposal script_v1_proposal.md: open on blowout, gold blunts spines, disabled-spot discount, branded van + reverse beep, moral line cut | reviewer REVISE; user approved proposal, title 1, PROMPT pacing 2.1–2.4 w/s | yes |
+| v2 | 4 design+rehearsal | kill not staged (ending 2.6–3.6 s): van static, wheel behind Kemal, black card | S25/S26 staging, S27 black card | — | reviewer REVISE all areas (motion not seen, sound not heard) | base |
+| v3 | 4 ending | kill reads as near miss (3.9–4.5 s) | wheel stopped short in screen terms; nothing happens to Kemal | S26 restaged: tyre drawn in front, contact solved on the rim, S27 hold on impact frame, beeper runs to contact | reviewer REVISE all; same defect survives (round 2 of 3) | base |

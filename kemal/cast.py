@@ -37,8 +37,9 @@ CAP = mix(PAL["slate"], INK, 0.15)
 class X:
     """Local -> layer transform."""
 
-    def __init__(self, ox, oy, sc=1.0, flip=False, rot=0.0, pivot=(0, 0)):
+    def __init__(self, ox, oy, sc=1.0, flip=False, rot=0.0, pivot=(0, 0), sx=1.0, sy=1.0):
         self.ox, self.oy, self.sc, self.flip, self.rot, self.pivot = ox, oy, sc, flip, rot, pivot
+        self.sx, self.sy = sx, sy   # squash/stretch about the feet
 
     def __call__(self, pts):
         P = np.asarray(pts, float).reshape(-1, 2).copy()
@@ -48,7 +49,7 @@ class X:
             P = np.stack([c * q[:, 0] - s * q[:, 1], s * q[:, 0] + c * q[:, 1]], 1) + self.pivot
         if self.flip:
             P[:, 0] = -P[:, 0]
-        return np.stack([self.ox + P[:, 0] * self.sc, self.oy + P[:, 1] * self.sc], 1)
+        return np.stack([self.ox + P[:, 0] * self.sc * self.sx, self.oy + P[:, 1] * self.sc * self.sy], 1)
 
     def w(self, width):
         return width * self.sc
@@ -419,20 +420,30 @@ def _face(L, hx, p, k, detail, flipped):
     L.ink(hx(np.array([[145, -452], [168, -462], [192, -458], [210, -450]])), hx.w(4.5), seed=K.seed_of(k, "brow"))
     # cap: oversized, patched, tilted, brass badge, brim to the right
     if p["cap"]:
-        crown = np.array([[-10, -505], [20, -560], [90, -590], [170, -572], [210, -530], [205, -490], [120, -478], [30, -485]])
-        L.fill(hx(crown), CAP, seed=K.seed_of(k, "cap"))
-        brim = np.array([[150, -500], [215, -505], [268, -488], [262, -472], [200, -476], [150, -482]])
-        L.fill(hx(brim), mix(CAP, INK, 0.35), seed=K.seed_of(k, "brim"))
-        L.contour(hx(crown), hx.w(3.8), seed=K.seed_of(k, "capc"), pieces=3)
-        L.contour(hx(brim), hx.w(3.2), seed=K.seed_of(k, "brimc"), pieces=2)
-        L.fill(hx(np.array([[40, -540], [75, -546], [72, -515], [42, -512]])), mix(CAP, PAL["skin"], 0.3))  # patch
-        L.ink(hx(np.array([[40, -540], [75, -546], [72, -515]])), hx.w(1.5), seed=K.seed_of(k, "cappatch"))
-        L.fill(hx(ell(150, -540, 12, 14, n=8, lump=0.06, seed=4)), PAL["brass"])
-        L.contour(hx(ell(150, -540, 12, 14, n=8, lump=0.06, seed=4)), hx.w(1.8), seed=K.seed_of(k, "capb"), pieces=1)
+        _cap(L, hx, k)
         # spines poking through the cap's back
         for i in range(5):
             b = np.array([-5 + 10 * i, -520 - 8 * i])
             L.ink(hx(np.array([b, b + [-18 + 3 * i, -26]])), hx.w(4), SPINE, 1.0, seed=K.seed_of(k, "capsp", i))
+
+
+def _cap(L, hx, k):
+    """Oversized patched cap with a brass badge, in head-local units."""
+    crown = np.array([[-10, -505], [20, -560], [90, -590], [170, -572], [210, -530], [205, -490], [120, -478], [30, -485]])
+    L.fill(hx(crown), CAP, seed=K.seed_of(k, "cap"))
+    brim = np.array([[150, -500], [215, -505], [268, -488], [262, -472], [200, -476], [150, -482]])
+    L.fill(hx(brim), mix(CAP, INK, 0.35), seed=K.seed_of(k, "brim"))
+    L.contour(hx(crown), hx.w(3.8), seed=K.seed_of(k, "capc"), pieces=3)
+    L.contour(hx(brim), hx.w(3.2), seed=K.seed_of(k, "brimc"), pieces=2)
+    L.fill(hx(np.array([[40, -540], [75, -546], [72, -515], [42, -512]])), mix(CAP, PAL["skin"], 0.3))  # patch
+    L.ink(hx(np.array([[40, -540], [75, -546], [72, -515]])), hx.w(1.5), seed=K.seed_of(k, "cappatch"))
+    L.fill(hx(ell(150, -540, 12, 14, n=8, lump=0.06, seed=4)), PAL["brass"])
+    L.contour(hx(ell(150, -540, 12, 14, n=8, lump=0.06, seed=4)), hx.w(1.8), seed=K.seed_of(k, "capb"), pieces=1)
+
+
+def flying_cap(L, x, k=0):
+    """The cap alone, knocked off and tumbling (x places head-local cap coords)."""
+    _cap(L, x, k)
 
 
 MOUTH_OPEN = {"closed": 0, "smirk": 0, "open": 30, "snarl": 22, "grin": 20, "O": 26}
@@ -564,3 +575,4 @@ def driver(L: K.Layer, x: X, mood="smug", boil_seed=21, hand_on_horn=True):
     col = np.array([[-50, 40], [10, 20], [70, 40], [80, 110], [-60, 110]])
     L.fill(x(col), mix(PAL["slate"], PAL["paper"], 0.25))
     L.contour(x(col), x.w(3), seed=K.seed_of(k, "dcol"), pieces=2)
+
