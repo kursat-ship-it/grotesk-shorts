@@ -15,6 +15,7 @@ A separate subagent or a fresh session with no shared context. Examples: `invoke
 | Contact sheets at full cadence of every action (`tools/contact_sheet.py --step 1`) | Source code or function names |
 | The `<direction>` section of PROMPT.md, as the target look | Your opinion of what works |
 | Reference images or an approved earlier take, if the user supplied them | What you changed or what you hope was fixed |
+| One line naming parts that are not in this round by design (for example "voiceover not recorded yet") | Explanations of why something looks the way it does |
 
 ## What the reviewer must do
 
@@ -36,6 +37,7 @@ Files:
 - Frame sheets at full cadence: [paths]
 - Target look (the brief's style section): [paste PROMPT.md <direction> verbatim]
 - References: [paths, or "none"]
+- Not included in this round by design: [for example "voiceover not recorded yet", or "nothing"]
 
 Do these in order and do not skip ahead:
 1. Watch the video in motion with sound. If you cannot play video, write "MOTION NOT SEEN" and continue.
