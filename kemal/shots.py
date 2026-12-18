@@ -49,7 +49,7 @@ SHOTS = [
     ("S23", 2.7, "Kemal Lastik kamyonetinden yeni lastikler iner.", {"kamyonetinden"}, "van"),
     ("S24", 3.0, "Derin bir nefes alır. Mis gibi kauçuk.", {"kauçuk."}, "bliss"),
     ("S25", 3.9, "Arkasından bir ses gelir: geri vites.", {"geri", "vites."}, "wide"),
-    ("S27", 0.6, "", set(), "hold"),
+    ("S27", 0.2, "", set(), "hold"),
     ("S28", 1.5, "", set(), "grossup2"),
     ("S29", 1.9, "Ertesi gün dükkânda yeni bir tabela:", {"tabela:"}, "shop"),
     ("S30", 2.3, "Kemal Lastik — yeni yönetim.", {"yeni", "yönetim."}, "sign"),
@@ -909,8 +909,8 @@ def s24(st, t, dur):
     return cam_default(t, dur, 640, 1000, 1.0, 1.06, 18.0)
 
 
-S25_CONTACT = 3.45     # the rear wheel reaches Kemal's back
-S25_SQUASH = 0.3       # seconds from contact to fully flat
+S25_CONTACT = 3.55     # the rear wheel reaches Kemal's back; the beeper dies here and the dead air starts
+S25_SQUASH = 0.3       # seconds from contact until the wheel hides him completely
 
 
 def s25(st, t, dur):
@@ -929,22 +929,22 @@ def s25(st, t, dur):
     hm = 0.4 * kh
     wx_contact = back - math.sqrt(R * R - (R - hm) ** 2) + 10
     wx_start = -R - 120
-    wx_end = kx - 200
+    wx_end = kx - 10        # the wheel ends right over him: he is never shown flat
     if tq < 0.5:
         wx = wx_start
     elif tq < S25_CONTACT:
         wx = wx_start + (wx_contact - wx_start) * (tq - 0.5) / (S25_CONTACT - 0.5)   # slow steady reverse
     else:
-        wx = wx_contact + (wx_end - wx_contact) * ease(min(1, (tq - S25_CONTACT) / S25_SQUASH))
+        wx = wx_contact + (wx_end - wx_contact) * min(1, (tq - S25_CONTACT) / S25_SQUASH)
     contact = tq >= S25_CONTACT
     q = min(1.0, max(0.0, (tq - S25_CONTACT) / S25_SQUASH))
-    sy = 1.0 - 0.62 * ease(q)
-    sx = 1.0 + 0.38 * ease(q)
+    sy = 1.0 - 0.8 * ease(q)
+    sx = 1.0 + 0.15 * ease(q)
     br = math.sin(tq * 2.6)
-    pose = dict(mouth="O" if q > 0.5 else "smirk", eyes="wide" if q > 0.5 else "closed", gold=True,
+    pose = dict(mouth="smirk", eyes="closed", gold=True,
                 bent=1.0 if contact else 0.0, arm_r=(1.8, -0.1), arm_l=(1.8, -0.1),
                 head=-0.18 + 0.05 * br, breath=br, snout_flare=0.5 + 0.5 * br,
-                lean=0.08 if contact else 0.0, crouch=0.5 if contact else 0.0, cap=not contact)
+                lean=0.08 if contact else 0.0, crouch=0.5 if contact else 0.0)
     j = st.dyn("kemal", lambda L: C.kemal(L, C.X(kx, ground, sc, sx=sx, sy=sy), pose))
     st.protect("face", *j["face"], j["face_r"])
     on = tq > 0.5
@@ -985,15 +985,8 @@ def s25(st, t, dur):
         P.tyre(L, wx - 1750, ground - R, R, seed=251, sc=0.9, logo=True)
         P.tyre(L, wx, ground - R, R, seed=250, sc=0.9, logo=True)
     st.dyn("van", van)
-    if contact:
-        def cap(L):
-            u = min(1.0, (tq - S25_CONTACT) / 0.45)
-            ox = kx + 40 * sc + 220 * u
-            oy = ground - 40 * sc - 330 * u + 330 * u * u      # up and back down to the floor
-            C.flying_cap(L, C.X(ox, oy, sc * 1.22, rot=1.4 * u + 0.25, pivot=(100, -530)), 0)
-        st.dyn("cap", cap)
-    z = 0.06 if contact and tq < S25_CONTACT + 0.1 else 0.0   # 3-frame punch-in on contact
-    return cam_default(t, dur, 640, 1320, 1.08 + z, 1.2 + z, 19.0)
+    # framing keeps the bottom of the view inside the painted world (no exposed set edge)
+    return cam_default(t, dur, 640, 1225, 1.08, 1.2, 19.0)
 
 
 def s29(st, t, dur):

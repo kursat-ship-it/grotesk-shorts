@@ -56,7 +56,6 @@ def render_frame(gf, s=0.5, boil_on=True, finish=True, captions=True, info=None)
         st = S.Stage(psid, s, k, boil_on)
         cam = S.STAGES[psid](st, (pn - 1) / FPS, pn / FPS)
         rgb = K.camera_view(st.world, W, H, cam[0] * s, cam[1] * s, cam[2], cam[3])
-        rgb = rgb * 0.22   # the lights go out on the crushed frame; grain and boil stay alive
         for kind_, bx, by, bw, bh in st.boxes:
             a = world_to_screen((bx, by), cam, s) / s
             b = world_to_screen((bx + bw, by + bh), cam, s) / s
@@ -161,15 +160,14 @@ def sfx_events():
     ev.append((st["S09"] + 0.05, _horn(9, 1.6), -10))
     beep_end = st["S25"] + S.S25_CONTACT
     ev.append((st["S25"] + 0.5, _beep(25, beep_end - st["S25"] - 0.5), -14))
-    ev.append((beep_end, K.sfx_creak(26, 0.3), -8))       # rubber on quills
-    ev.append((beep_end + 0.05, K.sfx_pop(26), -12))      # the squash
-    ev.append((st["S27"] + 0.45, _pit(27), -8))           # alone in the dead air
+    ev.append((beep_end + 0.45, _pit(27), -8))            # alone in the dead air; no impact sound
     return ev
 
 
 def silences():
     st = {sid: f0 / FPS for sid, f0, *_ in S.edit_table()}
-    return [(st["S27"], st["S28"])]
+    c = st["S25"] + S.S25_CONTACT
+    return [(c, st["S28"])]   # the beeper dies on contact: 0.45 s of nothing, the 'pit', then the cut
 
 
 def _pit(seed):
