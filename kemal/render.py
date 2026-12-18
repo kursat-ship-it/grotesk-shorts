@@ -56,6 +56,7 @@ def render_frame(gf, s=0.5, boil_on=True, finish=True, captions=True, info=None)
         st = S.Stage(psid, s, k, boil_on)
         cam = S.STAGES[psid](st, (pn - 1) / FPS, pn / FPS)
         rgb = K.camera_view(st.world, W, H, cam[0] * s, cam[1] * s, cam[2], cam[3])
+        rgb = rgb * 0.22   # the lights go out on the crushed frame; grain and boil stay alive
         for kind_, bx, by, bw, bh in st.boxes:
             a = world_to_screen((bx, by), cam, s) / s
             b = world_to_screen((bx + bw, by + bh), cam, s) / s
@@ -66,7 +67,7 @@ def render_frame(gf, s=0.5, boil_on=True, finish=True, captions=True, info=None)
         trem = (tq * 15) % 2
         plate = G.render_plate(which, s, k, tremor=trem, boil_on=boil_on) if which == "g1" else \
             _cached_plate(which, s, k, boil_on)
-        u = min(1.0, t / (dur - (0.6 if which == "g2" else 0)))
+        u = min(1.0, t / dur)
         z = 1.0 + 0.09 * S.ease(u)
         r = K.rng("trem", which, gf if u < 1 else f0 + n)
         jx, jy = r.uniform(-3, 3, 2) * (1 if u < 1 else 0)
@@ -158,16 +159,17 @@ def sfx_events():
     for i in range(3):
         ev.append((st["S12"] + i * 0.5 + 0.12, K.sfx_pop(120 + i), -4))
     ev.append((st["S09"] + 0.05, _horn(9, 1.6), -10))
-    beep_end = st["S26"] + S.S26_CONTACT
+    beep_end = st["S25"] + S.S25_CONTACT
     ev.append((st["S25"] + 0.5, _beep(25, beep_end - st["S25"] - 0.5), -14))
-    ev.append((beep_end, K.sfx_creak(26, 0.25), -12))
-    ev.append((st["S27"] + 0.45, _pit(27), -14))
+    ev.append((beep_end, K.sfx_creak(26, 0.3), -8))       # rubber on quills
+    ev.append((beep_end + 0.05, K.sfx_pop(26), -12))      # the squash
+    ev.append((st["S27"] + 0.45, _pit(27), -8))           # alone in the dead air
     return ev
 
 
 def silences():
     st = {sid: f0 / FPS for sid, f0, *_ in S.edit_table()}
-    return [(st["S27"], st["S27"] + 0.45)]
+    return [(st["S27"], st["S28"])]
 
 
 def _pit(seed):

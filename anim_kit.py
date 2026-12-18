@@ -635,9 +635,16 @@ def mix_events(dur, events, bed=None, bed_db=-26.0, silences=()):
         L = min(len(sig), n - i)
         out[i:i + L] += sig[:L] * db(g)
     for a, b in silences:
+        # dead air: everything stops, except events that start inside the window (the lone 'pit')
         i, j = int(a * SR), int(b * SR)
         fade = int(0.004 * SR)
-        out[i:j] = 0
+        keep = np.zeros(max(0, min(j, n) - i))
+        for t0, sig, g in events:
+            e = int(round(t0 * SR))
+            if i <= e < j:
+                L = min(len(sig), j - e, n - e)
+                keep[e - i:e - i + L] += sig[:L] * db(g)
+        out[i:i + len(keep)] = keep
         out[max(0, i - fade):i] *= np.linspace(1, 0, min(fade, i))
     return out
 

@@ -48,10 +48,9 @@ SHOTS = [
     ("S22", 2.2, "Bir sabah dükkânın önünde durur.", {"sabah"}, "shop"),
     ("S23", 2.7, "Kemal Lastik kamyonetinden yeni lastikler iner.", {"kamyonetinden"}, "van"),
     ("S24", 3.0, "Derin bir nefes alır. Mis gibi kauçuk.", {"kauçuk."}, "bliss"),
-    ("S25", 2.6, "Arkasından bir ses gelir: geri vites.", {"geri", "vites."}, "wide"),
-    ("S26", 1.3, "", set(), "contact"),
+    ("S25", 3.9, "Arkasından bir ses gelir: geri vites.", {"geri", "vites."}, "wide"),
     ("S27", 0.6, "", set(), "hold"),
-    ("S28", 2.2, "", set(), "grossup2"),
+    ("S28", 1.5, "", set(), "grossup2"),
     ("S29", 1.9, "Ertesi gün dükkânda yeni bir tabela:", {"tabela:"}, "shop"),
     ("S30", 2.3, "Kemal Lastik — yeni yönetim.", {"yeni", "yönetim."}, "sign"),
     ("S31", 2.6, "Lastik… kimseyi affetmez.", {"affetmez."}, "final"),
@@ -82,6 +81,9 @@ def syllables(w):
     return max(1, sum(ch in "aeıioöuüâîûAEIİOÖUÜ" for ch in w))
 
 
+SPEECH_END = {"S25": 2.5}
+
+
 def word_times():
     """Proportional-syllable fallback (PROMPT.md) until a voiceover exists: each shot's words are
     spread over its speech window, with extra time after '…' for the deadpan pause."""
@@ -92,6 +94,8 @@ def word_times():
         words = txt.split()
         start = f0 / FPS + 0.15
         end = (f0 + n) / FPS - (0.75 if kind == "freeze" else 0.25)
+        if sid in SPEECH_END:   # narration finishes before the action at the end of the shot
+            end = f0 / FPS + SPEECH_END[sid]
         weights = [syllables(w) + (2.2 if "…" in w else 0) + (1.0 if w.endswith(".") else 0) for w in words]
         tot = sum(weights)
         t = start
@@ -905,96 +909,91 @@ def s24(st, t, dur):
     return cam_default(t, dur, 640, 1000, 1.0, 1.06, 18.0)
 
 
+S25_CONTACT = 3.45     # the rear wheel reaches Kemal's back
+S25_SQUASH = 0.3       # seconds from contact to fully flat
+
+
 def s25(st, t, dur):
-    """The Kemal Lastik van backs toward camera; Kemal stands in the lit foreground, eyes shut."""
-    ground = 1800
-
-    def bg(L):
-        shop_scene(L, morning=True, seed=25)
-    st.static("bg", bg)
+    """One continuous side-on take at Kemal's height: the Kemal Lastik van reverses in from behind him
+    (its lettered side readable all the way), the body overhang passes over his head, and the rear wheel
+    rolls onto him. He sniffs the rubber smell, eyes shut, until the wheel arrives."""
+    ground = 1760
+    st.static("bg", lambda L: bg_parking_close(L, ground, 25))
+    # light first, so the van and the tyre stay opaque over it
+    st.light((1200, 0), (300, 2130), warm=0.26, cold=0.3)
     tq = twos(t)
-    on = tq > 0.5
-    u = ease(min(1, max(0, (tq - 0.5) / (dur - 0.5))))   # the van keeps reversing until the cut
-
-    def van(L):
-        w, h = 700 + 300 * u, 1080 + 460 * u
-        cx, g = 380 + 40 * u, ground - 120 + 200 * u
-        P.van_rear(L, cx, g, w, h, seed=230, reverse=on)
-        if on:  # flashing reverse-light beams
-            for sx in (-1, 1):
-                c0 = np.array([cx + sx * (w / 2 - 25), g - h * 0.43])
-                L.fill(np.array([c0, c0 + [700, 500], c0 + [700, 1000]]), BONEHI, 0.22 if int(tq * 5) % 2 else 0.1, smooth=False)
-        # exhaust puffs on twos
-        for i in range(3):
-            ph = (tq * 2 + i / 3) % 1
-            c0 = np.array([cx - w * 0.3 - 80 * ph, g - 30 - 160 * ph])
-            L.fill(ell(c0[0], c0[1], 40 + 90 * ph, 30 + 60 * ph, n=10, lump=0.3, seed=i), mix(PAL["slate"], BONEHI, 0.5), 0.4 * (1 - ph))
-    st.dyn("van", van)
-    pose = dict(mouth="smirk", eyes="closed", gold=True, head=-0.18, arm_r=(1.8, -0.1), arm_l=(1.8, -0.1),
-                breath=math.sin(tq * 2.5), snout_flare=0.5 + 0.5 * math.sin(tq * 2.5))
-    j = st.dyn("kemal", lambda L: C.kemal(L, C.X(760, 2010, 0.5), pose))
-    st.protect("face", *j["face"], j["face_r"])
-    st.light((1200, 0), (300, 2130), warm=0.22, cold=0.3)
-    return cam_default(t, dur, 600, 1150, 1.0, 1.05, 19.0)
-
-
-S26_CONTACT = 0.9
-
-
-def s26(st, t, dur):
-    """Side view at Kemal's height: the van's KL tyre rolls backward INTO him (drawn in front of him);
-    on contact his gold quills fold flat instead of piercing. Eyes still shut."""
-    ground = 1820
-    st.static("bg", lambda L: bg_parking_close(L, ground, 26))
-    tq = twos(t)
-    R = 780
-    sc = 1.0
-    kx = 800
-    # a round tyre meets a small body low down: solve where the rim reaches his quill tips at mid-back height
-    hm = 260 * sc
+    sc, kx = 0.42, 800
+    R = 300
+    kh = 650 * sc                                   # Kemal's height
     back = kx - 300 * sc
-    cx_contact = back - math.sqrt(R * R - (R - hm) ** 2) + 25
-    if tq < S26_CONTACT:
-        cx = -R - 100 + (cx_contact + R + 100) * ease(tq / S26_CONTACT)
+    hm = 0.4 * kh
+    wx_contact = back - math.sqrt(R * R - (R - hm) ** 2) + 10
+    wx_start = -R - 120
+    wx_end = kx - 200
+    if tq < 0.5:
+        wx = wx_start
+    elif tq < S25_CONTACT:
+        wx = wx_start + (wx_contact - wx_start) * (tq - 0.5) / (S25_CONTACT - 0.5)   # slow steady reverse
     else:
-        # the tyre does not stop: it keeps rolling over his back half
-        cx = cx_contact + (kx - 400 * sc - cx_contact) * ease(min(1, (tq - S26_CONTACT) / 0.3))
-    contact = tq >= S26_CONTACT
-    q = min(1.0, max(0.0, (tq - S26_CONTACT) / 0.3))      # squash progress, on twos
+        wx = wx_contact + (wx_end - wx_contact) * ease(min(1, (tq - S25_CONTACT) / S25_SQUASH))
+    contact = tq >= S25_CONTACT
+    q = min(1.0, max(0.0, (tq - S25_CONTACT) / S25_SQUASH))
     sy = 1.0 - 0.62 * ease(q)
     sx = 1.0 + 0.38 * ease(q)
-    pose = dict(mouth="O" if q > 0.6 else "smirk", eyes="wide" if q > 0.6 else "closed", gold=True,
+    br = math.sin(tq * 2.6)
+    pose = dict(mouth="O" if q > 0.5 else "smirk", eyes="wide" if q > 0.5 else "closed", gold=True,
                 bent=1.0 if contact else 0.0, arm_r=(1.8, -0.1), arm_l=(1.8, -0.1),
-                head=-0.15, lean=0.08 if contact else 0.0, crouch=0.5 if contact else 0.0, cap=not contact)
+                head=-0.18 + 0.05 * br, breath=br, snout_flare=0.5 + 0.5 * br,
+                lean=0.08 if contact else 0.0, crouch=0.5 if contact else 0.0, cap=not contact)
     j = st.dyn("kemal", lambda L: C.kemal(L, C.X(kx, ground, sc, sx=sx, sy=sy), pose))
     st.protect("face", *j["face"], j["face_r"])
+    on = tq > 0.5
+    flash = on and int(tq * 2.5) % 2 == 0          # reverse lamp blinks with the beeper
 
-    def tyre(L):
-        # van body above the wheel, reverse light blazing, then the tyre in front of Kemal
-        L.fill(np.array([[cx - R * 1.6, ground - R * 3.2], [cx + R * 1.05, ground - R * 3.2], [cx + R * 1.1, ground - R * 1.75],
-                         [cx - R * 1.6, ground - R * 1.75]]), P.VAN, smooth=False)
-        L.ink(np.array([[cx + R * 1.05, ground - R * 3.2], [cx + R * 1.1, ground - R * 1.75]]), 6, seed=K.seed_of("vanedge"))
-        L.ink(np.array([[cx - R * 1.6, ground - R * 1.75], [cx + R * 1.1, ground - R * 1.75]]), 6, seed=K.seed_of("vansill"))
-        lamp = np.array([[cx + R * 0.82, ground - R * 2.5], [cx + R * 1.06, ground - R * 2.5], [cx + R * 1.07, ground - R * 2.1],
-                         [cx + R * 0.83, ground - R * 2.1]])
-        L.fill(lamp, BONEHI, smooth=False)
-        L.contour(lamp, 4, pieces=1, seed=K.seed_of("lamp26"))
-        L.fill(np.array([lamp[1], lamp[2], [cx + R * 1.07 + 900, ground - 200], [cx + R * 1.06 + 900, ground - R * 2.5 - 300]]),
-               BONEHI, 0.16, smooth=False)
-        L.items.append(("label", "KEMAL LASTİK", cx - R * 0.3, ground - R * 2.5, 110, mix(PAL["moss"], INK, 0.2)))
-        P.tyre(L, cx, ground - R, R, seed=260, sc=1.8, logo=True)
-    st.dyn("tyre", tyre)
+    def van(L):
+        rx = wx + 1.35 * R                          # rear end of the van
+        yb = ground - 1.15 * R                      # body underside, above Kemal's head
+        yt = yb - 1000
+        x0 = rx - 2400
+        # shadow of the overhang on the floor
+        L.fill(ell((x0 + rx) / 2, ground + 6, (rx - x0) / 2, 16, n=16), mix(INK, PAL["slate"], 0.3), 0.45)
+        body = np.array([[x0, yt + 40], [rx - 120, yt], [rx, yt + 120], [rx + 10, yb - 40], [rx - 30, yb], [x0, yb]])
+        L.fill(body, P.VAN, seed=K.seed_of("van25"), smooth=False)
+        L.fill(np.array([[x0, yb - 70], [rx, yb - 70], [rx - 30, yb], [x0, yb]]), mix(P.VAN, INK, 0.45), smooth=False)
+        # rear bumper and door seam
+        L.fill(np.array([[rx - 60, yb - 140], [rx + 18, yb - 140], [rx + 18, yb - 40], [rx - 60, yb - 40]]), mix(INK, PAL["slate"], 0.3), smooth=False)
+        L.ink(np.array([[rx - 140, yt + 30], [rx - 145, yb - 80]]), 4, seed=K.seed_of("seam25"))
+        # lettered side panel: pale board, big dark letters
+        pan = np.array([[rx - 860, yt + 330], [rx - 220, yt + 320], [rx - 215, yt + 720], [rx - 855, yt + 730]])
+        L.fill(pan, mix(BONEHI, PAL["paper"], 0.4), seed=K.seed_of("pan25"))
+        L.contour(pan, 5, pieces=2, seed=K.seed_of("panc25"))
+        L.items.append(("label", "KEMAL", rx - 540, yt + 440, 140, INK))
+        L.items.append(("label", "LASTİK", rx - 540, yt + 610, 140, INK))
+        # reverse lamp and its beam along the floor
+        lamp = np.array([[rx - 18, yt + 520], [rx + 10, yt + 520], [rx + 10, yt + 640], [rx - 18, yt + 640]])
+        L.fill(lamp, BONEHI if flash else mix(BONEHI, INK, 0.45), smooth=False)
+        L.contour(lamp, 3, pieces=1, seed=K.seed_of("lamp25"))
+        if flash:
+            L.fill(np.array([lamp[1], lamp[2], [rx + 900, ground], [rx + 900, yt + 380]]), BONEHI, 0.14, smooth=False)
+        # exhaust puffs on twos, low at the back
+        for i in range(3):
+            ph = (tq * 2 + i / 3) % 1
+            c0 = np.array([rx - 300 - 90 * ph, yb + 30 - 120 * ph])
+            L.fill(ell(c0[0], c0[1], 30 + 70 * ph, 22 + 45 * ph, n=10, lump=0.3, seed=i), mix(PAL["slate"], BONEHI, 0.5), 0.4 * (1 - ph))
+        # wheel arch, front wheel far left, rear wheel in front of Kemal
+        L.fill(ell(wx, ground - R, R * 1.18, R * 1.12, n=16), mix(INK, PAL["slate"], 0.12), smooth=False)
+        P.tyre(L, wx - 1750, ground - R, R, seed=251, sc=0.9, logo=True)
+        P.tyre(L, wx, ground - R, R, seed=250, sc=0.9, logo=True)
+    st.dyn("van", van)
     if contact:
-        # cap knocked off, tumbling up and away to the right (unsquashed)
         def cap(L):
-            u = min(1.0, (tq - S26_CONTACT) / 0.4)
-            ox = kx + 40 * sc + 120 * u
-            oy = ground - 40 * sc - 520 * u + 300 * u * u
-            C.flying_cap(L, C.X(ox, oy, sc * 1.22, rot=0.9 * u + 0.25, pivot=(100, -530)), 0)
+            u = min(1.0, (tq - S25_CONTACT) / 0.45)
+            ox = kx + 40 * sc + 220 * u
+            oy = ground - 40 * sc - 330 * u + 330 * u * u      # up and back down to the floor
+            C.flying_cap(L, C.X(ox, oy, sc * 1.22, rot=1.4 * u + 0.25, pivot=(100, -530)), 0)
         st.dyn("cap", cap)
-    st.light((1200, 0), (300, 2130), warm=0.3, cold=0.3)
-    z = 1.0 + (0.08 if contact and tq < S26_CONTACT + 0.1 else 0.0)   # 3-frame punch-in on contact
-    return cam_default(t, dur, 680, 1200, 1.0 + (z - 1.0), 1.03 + (z - 1.0), 20.0)
+    z = 0.06 if contact and tq < S25_CONTACT + 0.1 else 0.0   # 3-frame punch-in on contact
+    return cam_default(t, dur, 640, 1320, 1.08 + z, 1.2 + z, 19.0)
 
 
 def s29(st, t, dur):
@@ -1050,7 +1049,7 @@ def s31(st, t, dur):
 
 STAGES = {"S01": s01, "S02": s02, "S03": s03, "S04": s04, "S05": s05, "S06": s06, "S07": s07, "S08": s08, "S09": s09,
           "S10": s10, "S11": s11, "S12": s12, "S13": s13, "S14": s14, "S15": s15, "S16": s16, "S17": s17, "S19": s19,
-          "S20": s20, "S21": s21, "S22": s22, "S23": s23, "S24": s24, "S25": s25, "S26": s26, "S29": s29, "S30": s30,
+          "S20": s20, "S21": s21, "S22": s22, "S23": s23, "S24": s24, "S25": s25, "S29": s29, "S30": s30,
           "S31": s31}
 
 
