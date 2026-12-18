@@ -11,7 +11,7 @@ Adapted from cpp-3d-styles `references/printing.md`. Frame rates, boil rate and 
 
 ## Isolated frame equals sequence frame
 
-A frame rendered alone must be byte-identical to the same frame rendered in sequence. Test this on a few frames per shot (tools will provide a check). Any state carried between frames (simulations, smoothing) must be warmed up or seeked to the right frame.
+A frame rendered alone must be byte-identical to the same frame rendered in sequence. Test this on a few frames per shot with `tools/same_frame.py` (render with `--frame N`). Any state carried between frames (simulations, smoothing) must be warmed up or seeked to the right frame.
 
 ## Cuts and audio boundaries
 
@@ -25,7 +25,7 @@ Measure the most expensive frame at final size. Estimate the full render from it
 
 ## Verify the export
 
-After encoding, decode the file and check:
+After encoding, run `tools/export_check.py` on the delivered file and check:
 
 - First frame is the intended first frame (not black, not a preview frame).
 - Duration and frame count match the edit.

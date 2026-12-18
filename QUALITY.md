@@ -34,5 +34,13 @@ When reporting, give the take log, the current render, the strongest remaining o
 | [quality/review.md](quality/review.md) | Cold reading, decisions, checking the exact export |
 | [quality/revision.md](quality/revision.md) | Takes, versions, finding the first wrong frame, changing one cause |
 | [quality/determinism.md](quality/determinism.md) | Frame clock, seeds, edit clock, audio sample boundaries, export verification |
+| [tools/README.md](tools/README.md) | Check scripts and the debug hooks the renderer must provide |
+
+## Tools in the loop
+
+- Step 1 (render): also render the `--no-boil` and `--no-finish` variants of any shot under review, and dump rig and boxes.
+- Step 2 (cold read): `export_check.py` (write the mix and listen without picture first), then `contact_sheet.py` on every action at full cadence.
+- Step 4 (diagnose): `motion_check.py`, `rig_check.py`, `caption_check.py`, `same_frame.py`.
+- Step 6 (compare): `side_by_side.py`.
 
 Later phases add story, performance, camera and sound checks.
