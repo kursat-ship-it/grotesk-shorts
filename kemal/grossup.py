@@ -192,9 +192,17 @@ def plate_g2(L: K.Layer, seed=82, k_boil=0):
     badge = ell(cx - 10, cy - 50, 42, 30, n=10, rot=0.2)
     L.fill(badge, PAL["brass"])
     L.contour(badge, 3.5, pieces=1, seed=K.seed_of(seed, "badge"))
-    for j in range(5):  # tread print across the cap
-        y = cy - 120 + j * 50
-        L.ink([[cx - 200, y], [cx + 200, y + 18]], 6, mix(INK, C.CAP, 0.3), 0.65, seed=K.seed_of(seed, "cp", j))
+    # the wheel went over it: tread blocks printed across the cap in grime, crown split, badge cracked
+    for j in range(4):
+        y = cy - 135 + j * 62
+        blkc = np.array([[cx - 215, y], [cx + 215, y + 16], [cx + 213, y + 34], [cx - 217, y + 18]])
+        L.fill(blkc, mix(INK, C.CAP, 0.25), 0.55, smooth=False)
+    L.ink([[cx - 60, cy - 135], [cx - 35, cy - 60], [cx - 70, cy + 5], [cx - 40, cy + 62]], 4.5, mix(INK, C.CAP, 0.1), 0.9,
+          seed=K.seed_of(seed, "split"))
+    L.ink([[cx - 48, cy - 75], [cx + 24, cy - 28]], 3, INK, 0.9, seed=K.seed_of(seed, "badgecrack"))
+    for i in range(10):   # crushed felt fibres poking out of the split
+        b0 = np.array([cx - 50 + r.uniform(-12, 12), cy + r.uniform(-120, 50)])
+        L.ink([b0, b0 + [r.uniform(-28, 28), r.uniform(-10, 10)]], 1.8, mix(C.CAP, BONEHI, 0.3), 0.8, seed=K.seed_of(seed, "fib", i))
     # a few dark quills flattened along the track (no gore)
     for i in range(7):
         b = np.array([cx + r.uniform(-200, 200), cy + r.uniform(140, 420)])

@@ -24,9 +24,10 @@ SHOP = mix(PAL["moss"], PAL["paper"], 0.25)
 
 
 # ---------------------------------------------------------------- tyre
-def tyre(L, cx, cy, R, seed=0, flat=0.0, logo=False, hub=True, tread_side=True, sc=1.0):
+def tyre(L, cx, cy, R, seed=0, flat=0.0, logo=False, hub=True, tread_side=True, sc=1.0, rot=0.0):
     """Side-view tyre with sidewall lettering ticks, tread blocks on the rim edge, rusty hub.
-    flat: 0..1 squash at the bottom (burst)."""
+    flat: 0..1 squash at the bottom (burst). rot: wheel rotation in radians (clockwise on screen);
+    everything printed on the tyre turns with it, the highlight (the light) does not."""
     k = K.seed_of(seed, "tyre")
     n = 28
     a = np.linspace(0, 2 * np.pi, n, endpoint=False)
@@ -39,7 +40,7 @@ def tyre(L, cx, cy, R, seed=0, flat=0.0, logo=False, hub=True, tread_side=True, 
     # tread blocks around the circumference
     if tread_side:
         for i in range(40):
-            t = 2 * np.pi * i / 40
+            t = 2 * np.pi * i / 40 + rot
             p0 = np.array([cx + R * 0.97 * math.cos(t), cy + R * 0.97 * math.sin(t)])
             p1 = np.array([cx + R * 0.86 * math.cos(t + 0.03), cy + R * 0.86 * math.sin(t + 0.03)])
             if flat and math.sin(t) > 0.5:
@@ -49,12 +50,12 @@ def tyre(L, cx, cy, R, seed=0, flat=0.0, logo=False, hub=True, tread_side=True, 
     L.fill(side, RUBBER_L, 0.9, seed=K.seed_of(k, "s"))
     # sidewall lettering scratches
     for i in range(14):
-        t = -2.4 + i * 0.09
+        t = -2.4 + i * 0.09 + rot
         p = np.array([cx + R * 0.7 * math.cos(t), cy + R * 0.7 * math.sin(t)])
         q = np.array([cx + R * 0.62 * math.cos(t), cy + R * 0.62 * math.sin(t)])
         L.ink([p, q], 2.0 * sc, mix(BONEHI, RUBBER_L, 0.55), 0.8, seed=K.seed_of(k, "lt", i))
     if logo:  # brass "KL" stamp on the sidewall
-        lc = np.array([cx + R * 0.66 * math.cos(0.6), cy + R * 0.66 * math.sin(0.6)])
+        lc = np.array([cx + R * 0.66 * math.cos(0.6 + rot), cy + R * 0.66 * math.sin(0.6 + rot)])
         L.fill(ell(lc[0], lc[1], R * 0.1, R * 0.07, n=10), PAL["brass"])
         L.contour(ell(lc[0], lc[1], R * 0.1, R * 0.07, n=10), 2 * sc, pieces=1, seed=K.seed_of(k, "logo"))
     if hub:
@@ -62,12 +63,12 @@ def tyre(L, cx, cy, R, seed=0, flat=0.0, logo=False, hub=True, tread_side=True, 
         L.fill(rim, mix(PAL["slate"], BONEHI, 0.35), seed=K.seed_of(k, "rim"))
         L.fill(ell(cx, cy, R * 0.38, R * 0.38, n=16), mix(PAL["slate"], PAL["paper"], 0.25))
         for i in range(5):
-            t = 2 * np.pi * i / 5 + 0.3
+            t = 2 * np.pi * i / 5 + 0.3 + rot
             L.fill(ell(cx + R * 0.25 * math.cos(t), cy + R * 0.25 * math.sin(t), R * 0.06, R * 0.06, n=8), mix(INK, PAL["slate"], 0.4))
         L.fill(ell(cx, cy, R * 0.1, R * 0.1, n=10), mix(PAL["slate"], INK, 0.3))
         rr_ = K.rng(k, "rust")
         for i in range(6):  # rust bleed
-            t = rr_.uniform(0, 2 * np.pi)
+            t = rr_.uniform(0, 2 * np.pi) + rot
             c0 = np.array([cx + R * 0.44 * math.cos(t), cy + R * 0.44 * math.sin(t)])
             L.fill(ell(c0[0], c0[1], R * rr_.uniform(0.03, 0.07), R * rr_.uniform(0.05, 0.12), n=8, rot=t, lump=0.3, seed=i),
                    RUST, 0.55)

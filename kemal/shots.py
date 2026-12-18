@@ -49,7 +49,7 @@ SHOTS = [
     ("S23", 2.7, "Kemal Lastik kamyonetinden yeni lastikler iner.", {"kamyonetinden"}, "van"),
     ("S24", 3.0, "Derin bir nefes alır. Mis gibi kauçuk.", {"kauçuk."}, "bliss"),
     ("S25", 3.9, "Arkasından bir ses gelir: geri vites.", {"geri", "vites."}, "wide"),
-    ("S27", 0.2, "", set(), "hold"),
+    ("S27", 0.1, "", set(), "hold"),
     ("S28", 1.5, "", set(), "grossup2"),
     ("S29", 1.9, "Ertesi gün dükkânda yeni bir tabela:", {"tabela:"}, "shop"),
     ("S30", 2.3, "Kemal Lastik — yeni yönetim.", {"yeni", "yönetim."}, "sign"),
@@ -988,7 +988,7 @@ def s25(st, t, dur):
             c0 = np.array([rx - 300 - 90 * ph, yb + 30 - 120 * ph])
             L.fill(ell(c0[0], c0[1], 30 + 70 * ph, 22 + 45 * ph, n=10, lump=0.3, seed=i), mix(PAL["slate"], BONEHI, 0.5), 0.4 * (1 - ph))
         # wheel arch, front wheel far left, rear wheel in front of Kemal
-        L.fill(ell(wx, ground - R - lift * 0.6, R * 1.18, R * 1.12, n=16), mix(INK, PAL["slate"], 0.12), smooth=False)
+        L.fill(ell(wx, ground - R - lift * 0.6, R * 1.18, R * 1.12, n=28), mix(INK, PAL["slate"], 0.12))
         P.tyre(L, wx - 1750, ground - R, R, seed=251, sc=0.9, logo=True)
         # dark contact patch under the rear wheel: whatever is under it stays unseen
         L.fill(ell(wx, ground - lift * 0.5, 150 + 60 * q, 10 + lift, n=14), mix(INK, PAL["slate"], 0.2), 0.95)
