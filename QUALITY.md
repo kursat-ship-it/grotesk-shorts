@@ -62,7 +62,7 @@ When reporting, give the take log, the current render, the strongest remaining o
 |---|---|
 | 1. Story & length | story.md: "What will someone stay to find out?" on every pitch. Drop pitches that fail. |
 | 2. Script & titles | story.md in full: want and resistance, comedy, weakest inference, last action, missing shot. Mark the hardest beat of the script (usually a Gross-Up or a hand action). |
-| 3. Voiceover upload | sound.md: listen to the take alone, note every closure, pause and breath the mouth and timing must follow. Do not alter the voice. |
+| 3. Voiceover (Gemini TTS) | sound.md: the blind reviewer listens to each audition and the full take alone. Check pronunciation of every Turkish word, stress on the punchline, natural pacing (2.1–2.4 words/s), no artefacts, clicks or cut-off endings. Retake a wrong line instead of stretching it. Then note every closure, pause and breath the mouth and timing must follow. |
 | 4. Design sheet & contact sheet | performance.md on every rig: hands (construction, opposing thumb, fixed lengths with `rig_check.py`), faces turning from front to three-quarter to profile, Gross-Up detail. camera.md on the contact sheet: what each shot reveals, delete-a-shot test. Before the sheet goes out, rehearse the hardest beat in motion (a few seconds, final rigs, representative sound) and run the loop on it. A still cannot pass this. |
 | 5. 10-second draft | Full loop with all tools. Cold read first. performance.md, camera.md and sound.md on every beat in the 10 seconds, including the Gross-Up cut and the deadpan freeze. |
 | 6. Final master | Full loop on the whole film, then review.md "Check the exact export" on the delivered file. |

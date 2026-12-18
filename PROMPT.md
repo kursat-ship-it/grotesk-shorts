@@ -9,9 +9,9 @@ Execute an interactive, gated workflow with the user. Never skip ahead without e
 
 1. **Story & Length**: Ask the user for an absurd dark-humor story idea, premise, or loose topic (if they give a vague topic, pitch 5 original Turkish dark-humor premises with ironic twists), plus target duration (default: 60–75 seconds).
 2. **Script & Titles Approval**: Write the Turkish voiceover script and 3 punchy title options. Wait for the user's approval/edits.
-3. **User Voiceover Upload**: Once the script is approved, ask the user to record and provide their Turkish voiceover file (`.wav`, `.mp3`, or `.m4a`). Also ask if they want to attach any custom SFX files (optional—if none are provided, synthesize all foley and dark-carnival ambience procedurally in Python).
+3. **Voiceover Generation (Gemini TTS)**: Once the script is approved, generate the Turkish voiceover yourself with Gemini TTS. Audition 2–3 voice/direction options on a short line that contains the punchline, let the user pick one, then generate the full take in that voice. Also ask if they want to attach any custom SFX files (optional—if none are provided, synthesize all foley and dark-carnival ambience procedurally in Python).
 4. **Design Sheet & Contact Sheet**: Generate the locked dirty-watercolor palette, character rigs (including normal heads + hyper-detailed Gross-Up close-up frames), layered sets, and a contact sheet showing 1 still per shot. Wait for approval.
-5. **10-Second Low-Res Draft Render**: Render a fast 10-second draft test (`540x960`, `CRF 28`, `ultrafast` preset) synced to the first 10 seconds of the user's voiceover, showcasing boiling lines, a deadpan freeze, 1 full-screen Gross-Up cut, procedural SFX, and Turkish captions. Wait for approval/tweaks.
+5. **10-Second Low-Res Draft Render**: Render a fast 10-second draft test (`540x960`, `CRF 28`, `ultrafast` preset) synced to the first 10 seconds of the Gemini TTS voiceover, showcasing boiling lines, a deadpan freeze, 1 full-screen Gross-Up cut, procedural SFX, and Turkish captions. Wait for approval/tweaks.
 6. **Final Master Render**: Render the full-length `1080x1920`, `30 fps`, `CRF 17` final Short.
 </inputs>
 
@@ -65,7 +65,7 @@ Turn every story into a disturbingly funny, grimy hand-inked cartoon Short that 
    - **Living Backgrounds**: Always animate subtle background elements (drifting chimney smoke, flickering candle flames, dripping water, scuttling rats, swaying laundry).
 
 3. **Captions (Turkish Kinetic Typography)**:
-   - Display **1–3 words per chunk** in the lower-middle safe zone (never overlapping faces or hands), timed strictly to the user's voiceover word timestamps.
+   - Display **1–3 words per chunk** in the lower-middle safe zone (never overlapping faces or hands), timed strictly to the voiceover word timestamps.
    - Styling: Rough-edged, distressed bold display typography in **aged bone-white (`#f2e8cf`)** with a thick sepia-black ink outline (`#160e0a`). Highlight the most absurd, grim, or punchline word in **rusted blood-red (`#b81d13`)**.
    - Motion: Each caption block pops onto screen at a slight random tilt (`-2°` to `+2°`) with a crisp 2-frame scale bounce (`112% -> 100%`).
 </structure>
@@ -81,7 +81,7 @@ Turn every story into a disturbingly funny, grimy hand-inked cartoon Short that 
      - `synth_foley_engine(events, duration, output_wav)`: procedurally synthesizes dark-humor foley and atmosphere in `numpy`/`scipy`—wet organic squelches on Gross-Up cuts, detuned dissonant string/accordion stings on twists, rusty wood/hinge creaks, hollow pop ticks on caption entrances, a subtle `-26 dB` vinyl-crackle + wheezing barrel-organ drone bed, and **complete 0.35–0.5s dead-air silence dropouts** right before dry punchlines.
 3. **Two-Tier Render Profiles**:
    - **Draft Test Mode (`--draft`)**: Renders the first **10 seconds** at `540x960`, `30 fps` (15 Hz boil), `libx264 -crf 28 -preset ultrafast`, complete with synced Turkish voiceover, synthesized SFX, 1 deadpan freeze, 1 Gross-Up cut, and captions so the user can review look & timing in under a minute.
-   - **Master Mode (`--master`)**: Renders full duration at `1080x1920`, `30 fps`, `libx264 -crf 17 -preset medium`, full 4-layer depth parallax, complete analog print finishing pass, and `-14 LUFS` loudness-normalized audio mix (user voiceover prioritized + ducked ambience + peak-aligned SFX).
+   - **Master Mode (`--master`)**: Renders full duration at `1080x1920`, `30 fps`, `libx264 -crf 17 -preset medium`, full 4-layer depth parallax, complete analog print finishing pass, and `-14 LUFS` loudness-normalized audio mix (voiceover prioritized + ducked ambience + peak-aligned SFX).
 </build>
 
 <gotchas>

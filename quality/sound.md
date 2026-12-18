@@ -1,6 +1,6 @@
 # Sound checks
 
-Adapted from cpp-3d-styles `references/sound.md`. The voiceover is the user's own recording, and the foley engine, drone bed, stings and dead-air dropouts are as PROMPT.md defines them. These checks decide whether each cue tells the right story.
+Adapted from cpp-3d-styles `references/sound.md`. The voiceover is generated with Gemini TTS (PROMPT.md step 3), and the foley engine, drone bed, stings and dead-air dropouts are as PROMPT.md defines them. These checks decide whether each cue tells the right story.
 
 ## Make the action audible
 
@@ -11,6 +11,13 @@ Adapted from cpp-3d-styles `references/sound.md`. The voiceover is the user's ow
 5. **Stems.** Render voice, foley, ambience bed and stings as separate stems. Play a disputed cue alone, in the mix and muted. Compare takes at equal loudness. Listen quietly and in mono.
 6. **Leave room.** Keep space for the voice, a small reaction and the dead-air dropouts. The bed must not mask the cue that carries the joke.
 7. **Accidents.** Anything that resembles a dropout, a click or digital breakup by accident is fixed at the source. Intended dropouts start and end cleanly on the edit clock.
+
+## Voiceover takes
+
+- Listen to the take alone before any picture. Check the exact words, every Turkish suffix and stress, pauses before punchlines, and both ends of every line for clicks, breaths cut short or trailing noise.
+- If a line is wrong, retake it with a new direction rather than stretching or speeding it.
+- Keep the accepted take lossless with its script and direction, so the build is reproducible.
+- Disclose in the description or credits that the voice is AI-generated.
 
 ## Check the encoded mix
 
